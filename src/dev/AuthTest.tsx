@@ -7,10 +7,9 @@
 ***/
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { reissue } from '../api/auths';
-import { setAccessToken } from '../auth/tokenStore';
 import { useAuth } from '../auth/useAuth';
 import axios from 'axios';
+import { refreshAccessToken } from '../auth/refresh';
 
 function getErrorMessage(error: unknown) {
 
@@ -49,8 +48,7 @@ function AuthTest() {
     
         mutationFn: async () => {
     
-            const newToken = await reissue();
-            setAccessToken(newToken);
+            const newToken = await refreshAccessToken();
             return getTokenIssuedTime(newToken);
         }
     });
