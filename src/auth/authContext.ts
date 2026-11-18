@@ -14,6 +14,7 @@ export interface AuthContextValue {
     status: AuthStatus;
     user:   MyInfoResponse | null;
     login:  (email: string, password: string) => Promise<void>;
+    logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

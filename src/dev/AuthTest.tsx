@@ -66,6 +66,7 @@ function AuthTest() {
                 <button type='submit'>로그인</button>
             </form>
             <button type='button' onClick={() => reissueTestMutation.mutate()}>재발급 테스트</button>
+            {auth.user && <button type='button' onClick={() => auth.logout()}>로그아웃</button>}
             {loginMutation.isPending && <p>로그인 중...</p>}
             {auth.user && <p>{auth.user.nickname} ({auth.user.role})</p>}
             {loginMutation.isError && <p>{getErrorMessage(loginMutation.error)}</p>}
