@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (hasLoginHistory()) {
 
-            restore();
+            void restore();
         }
 
         const stopListening = onAuthMessage((message) => {
@@ -76,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             switch (message) {
 
                 case 'LOGIN':
-                    restore();
+                    void restore();
                     break;
 
                 case 'LOGOUT':
