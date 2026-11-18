@@ -3,11 +3,13 @@
  * 
  * 작성이력
  * -2026-11-17: 파일 생성 및 작성
+ * -2026-11-18: 로그인 기능을 AuthProvider 기반으로 수정
 ***/
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { fetchMyInfo, login, reissue } from '../api/auths';
-import { markLoginHistory, setAccessToken } from '../auth/tokenStore';
+import { reissue } from '../api/auths';
+import { setAccessToken } from '../auth/tokenStore';
+import { useAuth } from '../auth/useAuth';
 import axios from 'axios';
 
 function getErrorMessage(error: unknown) {
@@ -30,6 +32,8 @@ function getTokenIssuedTime(token: string) {
 
 function AuthTest() {
     
+    const auth = useAuth();
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
@@ -37,10 +41,7 @@ function AuthTest() {
     
         mutationFn: async (data: { email: string; password: string }) => {
     
-            const loginResponse = await login(data.email, data.password);
-            setAccessToken(loginResponse.accessToken);
-            markLoginHistory();
-            return await fetchMyInfo();
+            await auth.login(data.email, data.password);
         },
     });
     
@@ -56,6 +57,7 @@ function AuthTest() {
 
     return (
         <section>
+            <p>상태: {auth.status}</p>
             <form onSubmit={(e) => {
 
                 e.preventDefault();
@@ -67,7 +69,7 @@ function AuthTest() {
             </form>
             <button type='button' onClick={() => reissueTestMutation.mutate()}>재발급 테스트</button>
             {loginMutation.isPending && <p>로그인 중...</p>}
-            {loginMutation.isSuccess && <p>{loginMutation.data.nickname} ({loginMutation.data.role})</p>}
+            {auth.user && <p>{auth.user.nickname} ({auth.user.role})</p>}
             {loginMutation.isError && <p>{getErrorMessage(loginMutation.error)}</p>}
             {reissueTestMutation.isPending && <p>토큰 재발급 테스트 중...</p>}
             {reissueTestMutation.isSuccess && <p>재발급 성공. 발급 시각: {reissueTestMutation.data}</p>}
