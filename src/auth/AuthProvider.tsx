@@ -3,6 +3,8 @@
  * 
  * 작성이력
  * -2026-11-18: 파일 생성 및 작성
+ * -2026-11-19: 인증(로그인) 실패 시 로그아웃 처리를 담당하는 authFail 함수 작성 및
+ *              로그아웃 처리 전파를 담당하는 authFailure.ts에의 authFail 등록 및 해제 처리 반영
  ***/
 import { useEffect, useState, type ReactNode } from 'react';
 import { AuthContext, type AuthStatus } from './authContext';
@@ -11,6 +13,7 @@ import { clearAccessToken, clearLoginHistory, hasLoginHistory, markLoginHistory,
 import { refreshAccessToken } from './refresh';
 import axios from 'axios';
 import { broadcastAuth, onAuthMessage } from './authChannel';
+import { setAuthFailureHandler } from './authFailure';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 
@@ -66,11 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
         }
 
-        if (hasLoginHistory()) {
-
-            void restore();
-        }
-
         const stopListening = onAuthMessage((message) => {
 
             switch (message) {
@@ -86,8 +84,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     break;
             }
         });
+        
+        function authFail() {
 
-        return stopListening;
+            clearAccessToken();
+            clearLoginHistory();
+            setUser(null);
+            setStatus('GUEST');
+            broadcastAuth('LOGOUT');
+        }
+
+        if (hasLoginHistory()) {
+
+            void restore();
+        }
+
+        setAuthFailureHandler(authFail);
+
+        return () => {
+        
+            stopListening();
+            setAuthFailureHandler(null);
+        }
     }, []);
 
     return (

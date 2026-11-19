@@ -4,22 +4,15 @@
  * 작성이력
  * -2026-11-17: 파일 생성 및 작성
  * -2026-11-18: 로그인 기능을 AuthProvider 기반으로 수정
+ * -2026-11-18: getErrorMessage() 메서드를 errors.ts로 분리
+ * -2026-11-19: 내 정보 조회를 위한 myInfoMutation 및 내 정보 조회 기능 추가
 ***/
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useAuth } from '../auth/useAuth';
-import axios from 'axios';
 import { refreshAccessToken } from '../auth/refresh';
-
-function getErrorMessage(error: unknown) {
-
-    if (axios.isAxiosError(error) && typeof error.response?.data === 'string') {
-
-        return error.response.data;
-    }
-
-    return '요청에 실패했습니다.';
-}
+import { getErrorMessage } from '../api/errors';
+import { fetchMyInfo } from '../api/auths';
 
 function getTokenIssuedTime(token: string) {
 
@@ -42,6 +35,14 @@ function AuthTest() {
     
             await auth.login(data.email, data.password);
         },
+    });
+
+    const myInfoMutation = useMutation({
+
+        mutationFn: async () => {
+            
+            return { nickname: (await fetchMyInfo()).nickname, time: new Date().toLocaleTimeString() };
+        }
     });
     
     const reissueTestMutation = useMutation({
@@ -66,6 +67,7 @@ function AuthTest() {
                 <button type='submit'>로그인</button>
             </form>
             <button type='button' onClick={() => reissueTestMutation.mutate()}>재발급 테스트</button>
+            {auth.user && <button type='button' onClick={() => myInfoMutation.mutate()}>내 정보 조회</button>}
             {auth.user && <button type='button' onClick={() => auth.logout()}>로그아웃</button>}
             {loginMutation.isPending && <p>로그인 중...</p>}
             {auth.user && <p>{auth.user.nickname} ({auth.user.role})</p>}
@@ -73,6 +75,9 @@ function AuthTest() {
             {reissueTestMutation.isPending && <p>토큰 재발급 테스트 중...</p>}
             {reissueTestMutation.isSuccess && <p>재발급 성공. 발급 시각: {reissueTestMutation.data}</p>}
             {reissueTestMutation.isError && <p>{getErrorMessage(reissueTestMutation.error)}</p>}
+            {myInfoMutation.isPending && <p>내 정보 조회 중...</p>}
+            {myInfoMutation.isSuccess && <p>내 정보 조회 성공. 닉네임: {myInfoMutation.data.nickname} 조회 시각: {myInfoMutation.data.time}</p>}
+            {myInfoMutation.isError && <p>{getErrorMessage(myInfoMutation.error)}</p>}
         </section>
     );
 }
