@@ -21,6 +21,7 @@ function Layout() {
                     {auth.status === 'AUTHENTICATED' &&
                         <>
                             <span>{auth.user?.nickname}</span>
+                            <Link to='/me'>내 정보</Link>
                             <button type='button' onClick={() => auth.logout()}>로그아웃</button>
                         </>
                     }

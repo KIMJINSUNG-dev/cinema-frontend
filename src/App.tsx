@@ -13,6 +13,8 @@ import Layout from './components/Layout';
 import MovieListPage from './pages/MovieListPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { Routes, Route } from 'react-router';
+import RequireAuth from './routes/RequireAuth';
+import MyPage from './pages/MyPage';
 
 function App() {
 
@@ -20,9 +22,12 @@ function App() {
 
     <Routes>
       <Route element={<Layout />}>
-        <Route path='/' element={<MovieListPage />}/>
-        <Route path='/login' element={<AuthTest />}/>
-        <Route path='*' element={<NotFoundPage />}/>
+        <Route path='/' element={<MovieListPage />} />
+        <Route path='/login' element={<AuthTest />} />
+        <Route element={<RequireAuth />}>
+          <Route path='/me' element={<MyPage />} />
+        </Route>
+        <Route path='*' element={<NotFoundPage />} />
       </Route>
     </Routes>
   );
