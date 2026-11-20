@@ -6,39 +6,25 @@
  * -2026-11-14: 초기 작업을 위해 기존 코드 삭제 및 더미 코드 작성
  * -2026-11-14: 영화 목록을 불러오는 테스트 코드 작성
  * -2026-11-17: 로그인 기능 테스트용 AuthTest 컴포넌트 삽입
+ * -2026-11-20: React Router 적용을 위해 기존 컴포넌트+HTML 구조를 Route 및 Routes 기반으로 리워크
  ***/
-import { useQuery } from '@tanstack/react-query';
-import { fetchMovies } from './api/movies';
 import AuthTest from './dev/AuthTest';
+import Layout from './components/Layout';
+import MovieListPage from './pages/MovieListPage';
+import NotFoundPage from './pages/NotFoundPage';
+import { Routes, Route } from 'react-router';
 
 function App() {
 
-  const { data, isPending, isError } = useQuery({
-
-    queryKey: ['movies', {}],
-    queryFn: () => fetchMovies({}),
-  });
-
-  if (isPending) {
-
-    return <p>영화 목록을 불러오는 중...</p>;
-  }
-
-  if (isError) {
-
-    return <p>영화 목록을 불러오지 못했습니다.</p>;
-  }
-
   return (
 
-    <>
-      <AuthTest />
-      <ul>
-        {data.content.map((movie) => (
-          <li key={movie.id}>{movie.name}</li>
-        ))}
-      </ul>
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path='/' element={<MovieListPage />}/>
+        <Route path='/login' element={<AuthTest />}/>
+        <Route path='*' element={<NotFoundPage />}/>
+      </Route>
+    </Routes>
   );
 }
 

@@ -1,0 +1,36 @@
+/***
+ * 상단 메뉴 컴포넌트
+ * 
+ * 작성이력
+ * -2026-11-20: 파일 생성 및 작성
+ ***/
+import { Link, Outlet } from 'react-router';
+import { useAuth } from '../auth/useAuth';
+
+function Layout() {
+
+    const auth = useAuth();
+
+    return (
+
+        <>
+            <header>
+                <nav>
+                    <Link to='/'>영화</Link>
+                    {auth.status === 'GUEST' && <Link to='/login'>로그인</Link>}
+                    {auth.status === 'AUTHENTICATED' &&
+                        <>
+                            <span>{auth.user?.nickname}</span>
+                            <button type='button' onClick={() => auth.logout()}>로그아웃</button>
+                        </>
+                    }
+                </nav>
+            </header>
+            <main>
+                <Outlet />
+            </main>
+        </>
+    );
+}
+
+export default Layout;
