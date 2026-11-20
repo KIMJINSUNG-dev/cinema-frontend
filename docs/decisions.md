@@ -135,6 +135,34 @@ Cinema 프론트엔드 개발 중 내린 설계 결정과 그 근거를 기록�
   - 재발급 실패 시 "로그인 화면으로 이동"은 라우터(공통 기반 4단계)에서 `GUEST` 상태를 보고 처리한다.
   - 리뷰 · 확인에서 바로잡은 것: 재시도 제외 조건 반전, 오류 객체와 숫자 비교(`refreshError === 401`), 인증 실패 처리의 이력 삭제 · 방송 누락, 빈 응답 본문 표시 → **트러블슈팅 1번**(frontend `docs/troubleshooting.md`).
   - 검증 (백엔드 실행 인자 `--jwt.access-expiration=10000`, 확인 후 삭제): 10초 후 조회 시 `myinfo` 401 → `reissue` 200 → `myinfo` 200(화면은 성공), 이후 조회는 200 한 번, 틀린 비밀번호는 `login` 401만(재발급 없음), 쿠키 삭제 후 조회 시 `myinfo` 401 → `reissue` 401 → 종료(반복 없음) · `GUEST` · 이력 삭제 · 다른 탭도 즉시 `GUEST`, 백엔드 중지 시 상태 · 이력 유지 + 기본 실패 문구, build · lint 통과.
+
+## 3. 화면 구성
+
+### F-04. 화면 이동은 React Router v7 선언형 방식으로, 공통 레이아웃과 "로그인 필요" 묶음으로 구성한다 (2026-11-20)
+
+- **결정**: 
+  1. `react-router` 7.18.5(버전 고정, F-02)를 **선언형**(`BrowserRouter` · `Routes` · `Route`)으로 쓴다. 데이터 라우터(`createBrowserRouter`의 `loader`)는 쓰지 않고, 서버 데이터는 React Query(F-01)가 맡는다.
+  2. 주소 없는 `Layout` 경로 + `Outlet`으로 상단 메뉴를 공통화한다. 메뉴는 인증 상태별로 표시한다 — `GUEST`: 로그인, `AUTHENTICATED`: 닉네임 · 내 정보 · 로그아웃, `CHECKING`: 둘 다 표시하지 않음.
+  3. 앱 안의 이동은 `<a>`가 아니라 `Link`로 한다.
+  4. 로그인이 필요한 화면은 `RequireAuth` 묶음(`routes/RequireAuth.tsx`) 아래에 둔다. `CHECKING`이면 확인 중 문구, `GUEST`면 `/login`으로 이동(`replace`로 기록 교체, `state.from`에 원래 주소), `AUTHENTICATED`면 `Outlet`. 분기는 `switch`로 하고, `default`에서 `never` 대입으로 상태가 추가됐을 때 빠진 경우를 컴파일 오류로 잡는다.
+  5. 없는 주소(`*`)는 레이아웃 안의 NotFound 화면으로 보낸다.
+- **근거**: 
+  1. 데이터 라우터의 `loader`는 React Query와 역할(서버 데이터 조회 · 캐시)이 겹친다.
+  2. 메뉴를 화면마다 두면 중복되고, 인증 상태 표시 기준이 화면마다 달라질 수 있다.
+  3. `<a>`는 문서를 새로 불러와 메모리의 Access Token(F-03)이 사라지고 매번 재발급이 일어난다. `Link`는 문서를 유지한 채 화면만 바꾼다.
+  4. `CHECKING`을 기다리지 않으면 로그인한 사용자도 새로고침할 때마다 로그인 화면으로 튕긴다. `replace`는 뒤로 가기 시 보호 화면 ↔ 로그인 화면 반복을 막는다. `from`은 로그인 화면(5단계)이 로그인 후 원래 화면으로 돌려보낼 때 쓴다. 화면마다 상태를 검사하면 중복되고 빠뜨리기 쉽다.
+  5. 잘못된 주소에서도 상단 메뉴로 돌아갈 수 있게 한다.
+- **검토한 대안**: 
+  - 데이터 라우터(`loader`) — React Query와 역할이 겹친다.
+  - 화면별로 로그인 상태 검사 — 중복되고 누락 위험이 있다.
+  - `if` 연속 분기 — 동작은 같지만, 값이 정해진 유니온 하나로 나뉘는 경우라 `switch`가 의도를 더 잘 드러내고 `never` 검사를 붙이기 자연스럽다.
+- **구현 (공통 기반 4단계, 2026-11-20)** [직접 구현]: 
+  - 4a: `main.tsx`(`BrowserRouter`), `App.tsx`(`Routes`), `components/Layout.tsx`, `pages/MovieListPage.tsx`(`App`에서 이동) · `pages/NotFoundPage.tsx`
+  - 4b: `routes/RequireAuth.tsx`, 확인용 보호 화면 `pages/MyPage.tsx`(`/me`), 메뉴에 내 정보 링크
+  - 리뷰에서 바로잡은 것: 원래 주소를 `window.location`이 아니라 라우터의 `useLocation`으로 읽도록 변경. `switch`로 바꾼 뒤 남아 있던 죽은 `if` 블록 제거(tsc는 실행되지 않는 코드를 오류로 잡지 않고 편집기에서 흐리게만 표시).
+  - 참고: `MyPage`의 `auth.user?.`는 유지한다. `user` 타입이 `| null`이고, `RequireAuth`가 보장하는 것은 실행 시점의 사실이라 TypeScript는 알 수 없다. 영화 목록은 다시 방문하면 캐시를 바로 보여 주고 백그라운드에서 재조회한다(`staleTime` 0).
+  - 검증: 비로그인 `/me` 접근 시 `/login` 이동, 로그인 후 `/me` 표시, 새로고침 시 확인 중 → 내 정보, 메뉴의 상태별 표시, 없는 주소 → NotFound, build · lint 통과.
+
 ---
 
 ## 변경 이력
@@ -146,3 +174,4 @@ Cinema 프론트엔드 개발 중 내린 설계 결정과 그 근거를 기록�
 | 2026-11-17 | F-03에 2-1 구현 · 리뷰 수정 4건 · 확인 방법 교훈(JWT 구조) 추가, F-02에 React CVE-2026-126187 해당 없음 확인 추가 |
 | 2026-11-18 | F-01 보완(`no-floating-promises`, 커밋 조건에 린트 통과), F-03에 2-2 구현 · 리뷰 수정 · 검증 추가 |
 | 2026-11-19 | F-03에 3단계(401 자동 재발급 · 인증 실패 알림 · 에러 문구 공통화) 구현 추가, `docs/troubleshooting.md` 신설(1번) |
+| 2026-11-20 | 3장 신설(화면 구성), F-04 라우팅(선언형) · 공통 레이아웃 · 로그인 필요 화면 보호(`RequireAuth`) |
