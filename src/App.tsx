@@ -7,14 +7,16 @@
  * -2026-11-14: 영화 목록을 불러오는 테스트 코드 작성
  * -2026-11-17: 로그인 기능 테스트용 AuthTest 컴포넌트 삽입
  * -2026-11-20: React Router 적용을 위해 기존 컴포넌트+HTML 구조를 Route 및 Routes 기반으로 리워크
+ * -2026-11-23: 로그인 기능 구현을 위한 LoginPage 컴포넌트 삽입 및 기존 AuthTest 컴포넌트 제거
  ***/
-import AuthTest from './dev/AuthTest';
 import Layout from './components/Layout';
 import MovieListPage from './pages/MovieListPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { Routes, Route } from 'react-router';
 import RequireAuth from './routes/RequireAuth';
 import MyPage from './pages/MyPage';
+import RequireGuest from './routes/RequireGuest';
+import LoginPage from './pages/LoginPage';
 
 function App() {
 
@@ -23,9 +25,11 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path='/' element={<MovieListPage />} />
-        <Route path='/login' element={<AuthTest />} />
         <Route element={<RequireAuth />}>
           <Route path='/me' element={<MyPage />} />
+        </Route>
+        <Route element={<RequireGuest />}>
+          <Route path='/login' element={<LoginPage />} />
         </Route>
         <Route path='*' element={<NotFoundPage />} />
       </Route>
