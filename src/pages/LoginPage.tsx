@@ -7,26 +7,35 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useAuth } from '../auth/useAuth';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { getErrorMessage } from '../api/errors';
+
+function isSignedup(state: unknown): boolean {
+
+    return typeof state === 'object' && state !== null && 'signedUp' in state && state.signedUp === true;
+}
 
 function LoginPage() {
 
     const auth = useAuth();
-
+    const location = useLocation();
+    
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-
+    
     const loginMutation = useMutation({
-
+        
         mutationFn: async (data: {email: string; password: string }) => {
-
+            
             await auth.login(data.email, data.password);
         },
     });
+    
+    const signedUp = isSignedup(location.state);
 
     return (
         <section>
+            {signedUp && <p>회원가입이 완료되었습니다.</p>}
             <form onSubmit={(e) => {
 
                 e.preventDefault();
