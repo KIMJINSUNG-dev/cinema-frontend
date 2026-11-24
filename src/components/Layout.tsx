@@ -17,7 +17,12 @@ function Layout() {
             <header>
                 <nav>
                     <Link to='/'>영화</Link>
-                    {auth.status === 'GUEST' && <Link to='/login'>로그인</Link>}
+                    {auth.status === 'GUEST' &&
+                        <>
+                            <Link to='/login'>로그인</Link>
+                            <Link to='/signup'>회원가입</Link>
+                        </>
+                    }
                     {auth.status === 'AUTHENTICATED' &&
                         <>
                             <span>{auth.user?.nickname}</span>
