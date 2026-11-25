@@ -10,6 +10,7 @@
  * -2026-11-23: 로그인 기능 구현을 위한 LoginPage 컴포넌트 삽입 및 기존 AuthTest 컴포넌트 제거
  *              회원가입 기능 구현을 위한 SignupPage 컴포넌트 삽입
  * -2026-11-25: 영화 단건 상세정보 조회용 MovieDetailPage 컴포넌트 삽입
+ * -2026-11-25: 상영 일정 선택용 ShowtimeSelectPage 컴포넌트 삽입
  ***/
 import Layout from './components/Layout';
 import MovieListPage from './pages/MovieListPage';
@@ -21,6 +22,7 @@ import RequireGuest from './routes/RequireGuest';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import MovieDetailPage from './pages/MovieDetailPage';
+import ShowtimeSelectPage from './pages/ShowtimeSelectPage';
 
 function App() {
 
@@ -37,6 +39,7 @@ function App() {
           <Route path='/signup' element={<SignupPage />} />
         </Route>
         <Route path='/movies/:id' element={<MovieDetailPage />} />
+        <Route path='/movies/:id/showtimes' element={<ShowtimeSelectPage />} />
         <Route path='*' element={<NotFoundPage />} />
       </Route>
     </Routes>
