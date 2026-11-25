@@ -4,6 +4,7 @@
  * 작성이력
  * -2026-11-14: 파일 생성 및 작성
  * -2026-11-24: MovieStatus, MovieRating 타입의 출력 방식 라벨 추가(MOVIE_STATUS_LABEL, MOVIE_RATING_LABEL)
+ * -2026-11-25: 영화 단건 조회 메서드 fetchMovie() 추가
  ***/
 import { apiClient } from './client';
 import type { PageResponse } from './types';
@@ -36,6 +37,12 @@ export interface MovieSearchParams {
 export async function fetchMovies(params: MovieSearchParams) {
 
     const response = await apiClient.get<PageResponse<MovieResponse>>('/movies', { params });
+    return response.data;
+}
+
+export async function fetchMovie(id: number) {
+
+    const response = await apiClient.get<MovieResponse>(`/movies/${id}`);
     return response.data;
 }
 
