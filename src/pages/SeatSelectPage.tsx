@@ -10,12 +10,17 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchShowtimeSeats } from '../api/showtimes';
 import { getErrorMessage } from '../api/errors';
 import { extractTime } from '../utils/date';
+import { useState } from 'react';
+
+// 백엔드 설정 cinema.reservation.max-reservation-seat-count와 같은 값. 서버가 다시 검사함
+const MAX_SEATS = 8;
 
 function SeatSelectPage() {
 
     const { showtimeId } = useParams();
     const id = Number(showtimeId);
     const isValidId = Number.isInteger(id) && id > 0;
+    
     const { data, isPending, isError, error } = useQuery({
 
         queryKey: ['showtimeSeats', { showtimeId: id }],
@@ -23,6 +28,9 @@ function SeatSelectPage() {
         enabled: isValidId,
     });
 
+    const [selectedSeatIds, setSelectedSeatIds] = useState<number[]>([]);
+    const [limitMsg, setLimitMsg] = useState('');
+    
     
     if (!isValidId) {
         
@@ -52,6 +60,27 @@ function SeatSelectPage() {
     
     const maxColumn = Math.max(...data.seats.map((seat) => seat.column));
 
+    function toggleSeat(seatId: number) {
+
+        if (!selectedSeatIds.includes(seatId)) {
+
+            if (selectedSeatIds.length < MAX_SEATS) {
+
+                setSelectedSeatIds([...selectedSeatIds, seatId]);
+                setLimitMsg('');
+                return;
+            }
+
+            setLimitMsg(`예매 1건당 최대 ${MAX_SEATS}석까지 선택할 수 있습니다.`);
+            return;
+        }
+        setLimitMsg('');
+        setSelectedSeatIds(selectedSeatIds.filter((selectedId) => selectedId !== seatId));
+    }
+
+    const selectedSeats = data.seats.filter((seat) => selectedSeatIds.includes(seat.seatId));
+    const totalPrice = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+
     return (
 
         <section>
@@ -77,12 +106,20 @@ function SeatSelectPage() {
                         style={{
                             gridRow: seat.row, 
                             gridColumn: seat.column,
-                            backgroundColor: seat.status === 'RESERVED' ? '#888' : '#FFF' 
+                            backgroundColor: seat.status === 'RESERVED' ? '#888'
+                                : selectedSeatIds.includes(seat.seatId) ? '#AA3BFF' : '#FFF' 
                         }}
+                        onClick={() => toggleSeat(seat.seatId)}
                     >
                         {seat.status === 'UNAVAILABLE' ? '✕' : seat.seatCode}
                     </button>
                 ))}
+            </div>
+            <div>
+                <p>선택한 좌석: {selectedSeats.map((seat) => seat.seatCode).join(', ')} ({selectedSeats.length}석)</p>
+                <p>합계: {totalPrice.toLocaleString()}원</p>
+                {limitMsg && <p>{limitMsg}</p>}
+                <button type='button' disabled>예매하기</button>
             </div>
         </section>
     );
