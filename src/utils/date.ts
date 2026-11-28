@@ -6,6 +6,7 @@
  *
  * 작성이력
  * -2026-11-25: 파일 생성 및 작성(상영 일정 선택 화면의 날짜 탭 · 조회용)
+ * -2026-11-28: 날짜 + 시각 표시용 formatDateTime() 추가(예약 결과 화면)
  ***/
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
@@ -61,4 +62,9 @@ export function getDateTabLabel(dateString: string, isToday: boolean): string {
 export function extractTime(dateTimeString: string): string {
 
     return dateTimeString.slice(11, 16);
+}
+
+export function formatDateTime(dateTimeString: string): string {
+
+    return `${dateTimeString.slice(0, 10)} ${extractTime(dateTimeString)}`;
 }

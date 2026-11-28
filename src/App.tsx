@@ -12,6 +12,7 @@
  * -2026-11-25: 영화 단건 상세정보 조회용 MovieDetailPage 컴포넌트 삽입
  * -2026-11-25: 상영 일정 선택용 ShowtimeSelectPage 컴포넌트 삽입
  * -2026-11-26: 좌석 선택용 SeatSelectPage 컴포넌트 삽입
+ * -2026-11-28: 예약 결과 조회용 ReservationResultPage 컴포넌트 삽입
  ***/
 import Layout from './components/Layout';
 import MovieListPage from './pages/MovieListPage';
@@ -25,6 +26,7 @@ import SignupPage from './pages/SignupPage';
 import MovieDetailPage from './pages/MovieDetailPage';
 import ShowtimeSelectPage from './pages/ShowtimeSelectPage';
 import SeatSelectPage from './pages/SeatSelectPage';
+import ReservationResultPage from './pages/ReservationResultPage';
 
 function App() {
 
@@ -36,6 +38,7 @@ function App() {
         <Route element={<RequireAuth />}>
           <Route path='/me' element={<MyPage />} />
           <Route path='/showtimes/:showtimeId/seats' element={<SeatSelectPage />} />
+          <Route path='/reservations/:reservationId' element={<ReservationResultPage />} />
         </Route>
         <Route element={<RequireGuest />}>
           <Route path='/login' element={<LoginPage />} />
