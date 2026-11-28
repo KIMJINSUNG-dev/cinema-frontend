@@ -3,9 +3,11 @@
  * 
  * 작성이력
  * -2026-11-20: 파일 생성 및 작성
+ * -2026-11-28: DisplaySettings 컴포넌트 추가
  ***/
 import { Link, Outlet } from 'react-router';
 import { useAuth } from '../auth/useAuth';
+import DisplaySettings from './DisplaySettings';
 
 function Layout() {
 
@@ -30,6 +32,7 @@ function Layout() {
                             <button type='button' onClick={() => auth.logout()}>로그아웃</button>
                         </>
                     }
+                    <DisplaySettings />
                 </nav>
             </header>
             <main>
