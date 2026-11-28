@@ -1,111 +1,165 @@
+/***
+ * 전역 스타일 · 디자인 기준값(CSS 변수)
+ * 화면별 스타일은 각 화면의 CSS Modules(*.module.css)에 두고, 색 · 간격 · 글자 크기는 아래 변수만 쓴다(F-09).
+ * 테마(data-theme: dark | light)와 글자 크기(data-font-scale: normal | large | xlarge)는 <html> 속성으로 전환한다.
+ * 첫 값은 index.html의 스크립트가 React보다 먼저 정한다(새로고침 시 반대 테마가 번쩍이는 현상 방지).
+ * 크기는 rem으로 써서 브라우저 · 운영체제의 기본 글자 크기 설정과 글자 크기 전환을 따른다.
+ *
+ * 작성이력
+ * -2026-08-28: 파일 생성(Vite 템플릿)
+ * -2026-11-28: 템플릿 스타일 제거, Cinema 디자인 기준값(다크 · 라이트 두 벌, rem 기준 간격 · 글자 크기) 정의
+ ***/
+
+/* ---------- 테마와 무관한 기준값 ---------- */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* 간격: 4px(0.25rem) 단위 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* 글자 크기 */
+  --font-xs: 0.75rem;
+  --font-sm: 0.875rem;
+  --font-md: 1rem;
+  --font-lg: 1.25rem;
+  --font-xl: 1.625rem;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* 둥글기 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  /* 본문 최대 폭 */
+  --content-max-width: 68.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* ---------- 다크 테마(기본값: 속성이 없을 때도 적용) ---------- */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+  --color-bg: #0f1115;
+  --color-surface: #181b22;
+  --color-border: #2a2f3a;
+  --color-text: #e6e8ee;
+  --color-text-muted: #9aa3b2;
+
+  --color-accent: #e5a53a;          /* 바탕으로 쓰는 강조색(버튼 · 선택 좌석) */
+  --color-accent-text: #1a1206;     /* 강조색 바탕 위의 글자 */
+  --color-accent-strong: #e5a53a;   /* 글자로 쓰는 강조색(로고 · 배지) */
+  --color-accent-soft: rgba(229, 165, 58, 0.15);
+  --color-danger: #ef6b6b;
+
+  --seat-available: #232733;
+  --seat-reserved: #3a3f4b;
+  --seat-premium: #7c6cf0;
+
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+/* ---------- 라이트 테마 ---------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f7f6f3;
+  --color-surface: #ffffff;
+  --color-border: #e4dfd5;
+  --color-text: #1d1a14;
+  --color-text-muted: #625b4c;
+
+  --color-accent: #e5a53a;
+  --color-accent-text: #1a1206;
+  --color-accent-strong: #8a5a00;   /* 흰 바탕에서 글자로 쓸 때는 진한 앰버(대비 확보) */
+  --color-accent-soft: rgba(229, 165, 58, 0.18);
+  --color-danger: #c62828;
+
+  --seat-available: #ffffff;
+  --seat-reserved: #cfcac0;
+  --seat-premium: #5b4fd6;
+
+  --shadow: 0 4px 14px rgba(29, 26, 20, 0.08);
+}
+
+/* ---------- 글자 크기 3단계(rem의 기준이 되는 html 글자 크기를 바꾼다) ---------- */
+html {
+  font-size: 100%;
+}
+
+html[data-font-scale='large'] {
+  font-size: 112.5%;
+}
+
+html[data-font-scale='xlarge'] {
+  font-size: 125%;
+}
+
+/* ---------- 기본 요소 ---------- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-md);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  max-width: var(--content-max-width);
+  min-height: 100svh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: var(--font-xl);
 }
+
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  font-size: var(--font-lg);
 }
+
+h3 {
+  font-size: var(--font-md);
+}
+
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+a {
+  color: var(--color-accent-strong);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* 키보드로 이동할 때만 보이는 포커스 표시(마우스 클릭에는 표시하지 않음) */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
