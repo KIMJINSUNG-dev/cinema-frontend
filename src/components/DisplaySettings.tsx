@@ -3,9 +3,11 @@
  * 
  * 작성이력
  * -2026-11-28: 파일 생성 및 작성
+ * -2026-11-30: 스타일 적용을 위한 className 추가
  ***/
-
 import { useEffect, useState } from 'react';
+import common from '../styles/common.module.css';
+import styles from './DisplaySettings.module.css';
 
 type Theme = 'dark' | 'light';
 type FontScale = 'normal' | 'large' | 'xlarge';
@@ -41,27 +43,32 @@ function DisplaySettings() {
 
     return (
 
-        <>
-            <button type='button' onClick={() => {
+        <div className={styles.settings}>
+            <button
+                type='button'
+                className={`${common.button} ${styles.small}`}
+                onClick={() => {
                 
-                const next = theme === 'dark'? 'light' : 'dark';
-                try {
+                    const next = theme === 'dark'? 'light' : 'dark';
+                    try {
 
-                    localStorage.setItem('cinema.theme', next);
-                } catch {
+                        localStorage.setItem('cinema.theme', next);
+                    } catch {
 
-                    // localStorage 사용에 실패한 경우 이번 방문에만 적용
-                }
-                setTheme(next);
-            }}>
+                        // localStorage 사용에 실패한 경우 이번 방문에만 적용
+                    }
+                    setTheme(next);
+                }}
+            >
                 {theme === 'dark' ? '라이트모드' : '다크모드'}
             </button>
-            <div>
+            <div className={styles.group}>
                 {FONT_SCALE_OPTIONS.map((option) => (
 
                     <button
                         key={option.value}
                         type='button'
+                        className={`${common.button} ${styles.small}`}
                         onClick={() => {
 
                             try {
@@ -80,7 +87,7 @@ function DisplaySettings() {
                     </button>
                 ))}
             </div>
-        </>
+        </div>
     );
 }
 export default DisplaySettings;
