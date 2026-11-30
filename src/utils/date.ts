@@ -7,6 +7,8 @@
  * 작성이력
  * -2026-11-25: 파일 생성 및 작성(상영 일정 선택 화면의 날짜 탭 · 조회용)
  * -2026-11-28: 날짜 + 시각 표시용 formatDateTime() 추가(예약 결과 화면)
+ * -2026-11-30: getDateTabLabel() 함수를 대체하는 getDateTabParts() 함수 추가 및
+ *              기존 getDateTabLabel() 함수 제거
  ***/
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
@@ -46,19 +48,6 @@ export function isValidDateString(value: string): boolean {
     );
 }
 
-export function getDateTabLabel(dateString: string, isToday: boolean): string {
-
-    if (isToday) {
-
-        return '오늘';
-    }
-
-    const [year, month, day] = dateString.split('-').map(Number);
-    const dayName = DAY_NAMES[new Date(year, month - 1, day).getDay()];
-
-    return `${month}/${day}(${dayName})`;
-}
-
 export function extractTime(dateTimeString: string): string {
 
     return dateTimeString.slice(11, 16);
@@ -67,4 +56,12 @@ export function extractTime(dateTimeString: string): string {
 export function formatDateTime(dateTimeString: string): string {
 
     return `${dateTimeString.slice(0, 10)} ${extractTime(dateTimeString)}`;
+}
+
+export function getDateTabParts(dateString: string, isToday: boolean): { day: string; date: string } {
+
+    const [year, month, day] = dateString.split('-').map(Number);
+    const dayName = DAY_NAMES[new Date(year, month - 1, day).getDay()];
+
+    return { day: isToday ? '오늘' : dayName, date: `${month}/${day}`};
 }

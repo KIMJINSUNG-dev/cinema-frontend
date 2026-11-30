@@ -1,0 +1,25 @@
+/***
+ * 영화 상세 화면 전용 스타일(F-09)
+ *
+ * 작성이력
+ * -2026-11-30: 파일 생성 및 작성(infoList, actions)
+ ***/
+
+/* 정보 목록(개봉일 · 관람등급 · 장르 · 상영시간), 항목 사이 간격 */
+.infoList {
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 예매하기 · 목록 버튼 줄. 좁은 화면에서는 줄바꿈 */
+.actions {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}

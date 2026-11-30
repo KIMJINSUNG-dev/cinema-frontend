@@ -1,0 +1,24 @@
+/***
+ * 예약 결과 화면 전용 스타일(F-09)
+ *
+ * 작성이력
+ * -2026-11-30: 파일 생성 및 작성(infoList, total)
+ ***/
+
+/* 정보 목록(예매 번호 · 영화 · 상영관 · 상영 일시 · 좌석 · 예매 일시), 항목 사이 간격 */
+.infoList {
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 총액 강조 */
+.total {
+
+    font-size: var(--font-lg);
+    font-weight: 700;
+}

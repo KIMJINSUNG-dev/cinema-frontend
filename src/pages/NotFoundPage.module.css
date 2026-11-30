@@ -1,0 +1,15 @@
+/***
+ * NotFound 화면 전용 스타일(F-09)
+ *
+ * 작성이력
+ * -2026-11-30: 파일 생성 및 작성(container)
+ * -2026-11-30: 공통 간격(common.page)과 함께 쓰도록 정리 — display · flex-direction · gap은 common.page가 맡는다
+ ***/
+
+/* 안내 문구 + 홈 링크를 가운데로. common.page와 함께 붙여 쓴다 */
+.container {
+
+    align-items: center;
+    padding: var(--space-6) 0;
+    text-align: center;
+}

@@ -1,0 +1,67 @@
+/***
+ * 영화 목록 화면 전용 스타일(F-09)
+ *
+ * 작성이력
+ * -2026-11-30: 파일 생성 및 작성(grid, movieTitle, pagination)
+ ***/
+
+/* 영화 카드 격자. 375px처럼 좁은 화면에서는 한 열로 줄어든다(auto-fill) */
+.grid {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* 카드 안 제목 링크: 밑줄 없이 본문 글자색 · 굵게 */
+.movieTitle {
+
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* 카드 전체를 누르면 상세로: 제목 링크의 덮개(::after)가 카드를 덮는 기준점 */
+.movieCard {
+
+    position: relative;
+}
+
+.movieCard:hover {
+
+    border-color: var(--color-accent);
+}
+
+/* 제목 링크의 보이지 않는 덮개: 카드 전체를 덮어 어디를 눌러도 링크가 동작한다(링크 이름은 제목 그대로) */
+.movieTitle::after {
+
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+}
+
+/* 키보드 포커스 표시를 제목 글자 대신 카드 둘레(덮개)에 */
+.movieTitle:focus-visible {
+
+    outline: none;
+}
+
+.movieTitle:focus-visible::after {
+    
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* 페이지 이동: 카드 아래 가운데, 좁은 화면에서는 줄바꿈 */
+.pagination {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}

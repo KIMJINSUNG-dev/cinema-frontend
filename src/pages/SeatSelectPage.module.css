@@ -1,0 +1,227 @@
+/***
+ * 좌석 선택 화면 전용 스타일(F-09)
+ * 서버 값으로 정해지는 좌석 위치(gridRow · gridColumn)와 열 수(gridTemplateColumns)는
+ * 인라인 style로 남겨 두고, 그 외 모양(바탕 · 테두리 · 둥글기 · 글자)만 이 파일의 클래스로 둔다.
+ *
+ * 작성이력
+ * -2026-11-30: 파일 생성 및 작성(titleBlock, seatCard, screen, seatScroll, seatGrid,
+ *              seat 상태별 클래스, legend, swatch, summary, total)
+ ***/
+
+/* 위쪽: 돌아가기 없이 제목 · 한 줄 정보만 세로로 */
+.titleBlock {
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+/* 좌석 영역 카드: common.card와 함께 붙여 쓴다. 안의 내용을 가운데로 */
+.seatCard {
+
+    align-items: center;
+}
+
+/* SCREEN 표시 묶음 */
+.screen {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+}
+
+/* SCREEN 막대: 위 테두리만 보이는 가로 막대 */
+.screenBar {
+
+    width: 70%;
+    border-top: 3px solid var(--color-accent);
+}
+
+/* SCREEN 글자: 작게, 글자 간격을 넓혀 막대와 구분 */
+.screenLabel {
+
+    color: var(--color-text-muted);
+    font-size: var(--font-xs);
+    letter-spacing: 0.1em;
+}
+
+/* 좌석 격자를 감싸는 가로 스크롤 상자. 좁은 화면에서도 페이지 전체에는 가로 스크롤이 생기지 않는다 */
+.seatScroll {
+
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* 좌석 격자. 열 수(gridTemplateColumns)는 서버 값에 따라 인라인으로 정한다 */
+.seatGrid {
+
+    display: grid;
+    gap: var(--space-1);
+}
+
+/* 스크린 + 좌석 격자 묶음. 스크롤 상자 안에서 가운데(넘치면 왼쪽부터), 스크린은 좌석 폭 기준 */
+.seatArea {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    margin-inline: auto;
+}
+
+/* 좌석 버튼 기본 모양. 위치(gridRow · gridColumn)는 인라인으로 정한다 */
+.seat {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--seat-available);
+    color: var(--color-text);
+    font-size: var(--font-xs);
+    cursor: pointer;
+}
+
+.seat:hover:not(:disabled) {
+
+    border-color: var(--color-accent);
+}
+
+/* 사용 중지 · 예약됨 좌석은 눌러도 동작하지 않지만, 상태는 색 · 점선으로만 구분하고 흐리게 하지 않는다 */
+.seat:disabled {
+
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+/* 선택한 좌석 */
+.seatSelected {
+
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-weight: 700;
+}
+
+/* 이미 예약된 좌석 */
+.seatReserved {
+
+    background: var(--seat-reserved);
+    border-color: var(--seat-reserved);
+    color: var(--color-text-muted);
+}
+
+/* 사용 중지 좌석(✕ 표시) */
+.seatUnavailable {
+
+    background: transparent;
+    border-style: dashed;
+    color: var(--color-text-muted);
+}
+
+/* 범례 줄 */
+.legend {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-xs);
+}
+
+.legendItem {
+
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+/* 범례 작은 네모. 좌석 상태 클래스와 같은 색을 따로 둔다(좌석 버튼은 높이 2rem이라 그대로 못 씀) */
+.swatch {
+
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.swatchAvailable {
+
+    background: var(--seat-available);
+}
+
+.swatchSelected {
+
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.swatchReserved {
+
+    background: var(--seat-reserved);
+    border-color: var(--seat-reserved);
+}
+
+.swatchUnavailable {
+
+    background: transparent;
+    border-style: dashed;
+}
+
+/* 아래쪽 요약 줄: 위 테두리로 좌석 영역과 구분 */
+.summary {
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+/* 선택 좌석 영역: 첫 줄 전체 */
+.selected {
+
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+/* 선택 좌석 꼬리표 묶음 · 꼬리표 */
+.chips {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.chip {
+
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+    font-size: var(--font-xs);
+    font-weight: 700;
+}
+
+/* 합계 강조 */
+.total {
+
+    font-size: var(--font-lg);
+    font-weight: 700;
+}

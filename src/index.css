@@ -8,6 +8,7 @@
  * 작성이력
  * -2026-08-28: 파일 생성(Vite 템플릿)
  * -2026-11-28: 템플릿 스타일 제거, Cinema 디자인 기준값(다크 · 라이트 두 벌, rem 기준 간격 · 글자 크기) 정의
+ * -2026-11-30: body에 줄 바꿈 관련 규칙 추가
  ***/
 
 /* ---------- 테마와 무관한 기준값 ---------- */
@@ -112,6 +113,8 @@ body {
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 #root {
