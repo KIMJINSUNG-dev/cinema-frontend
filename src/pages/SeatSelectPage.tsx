@@ -8,6 +8,7 @@
  * -2026-11-30: 최소 디자인 적용(F-09) — SCREEN 표시 · 좌석 격자 가로 스크롤 상자 · 좌석 상태별
  *              클래스(seatSelected · seatReserved · seatUnavailable) · 범례 · 요약 줄.
  *              인라인 style은 서버 값인 gridRow · gridColumn · gridTemplateColumns만 남긴다
+ * -2026-12-01: 프리미엄 좌석 관련 필드 추가 및 HTML 구조 수정
  ***/
 import { Link, useNavigate, useParams } from 'react-router';
 import NotFoundPage from './NotFoundPage';
@@ -95,6 +96,7 @@ function SeatSelectPage() {
     }
 
     const maxColumn = Math.max(...data.seats.map((seat) => seat.column));
+    const minPrice = Math.min(...data.seats.map((seat) => seat.price));
 
     // 선택 id에 포함되고 현재 status가 AVAILABLE인 좌석만 유효한 선택으로 본다.
     // 다시 받아온 좌석에서 선택해 둔 좌석이 예약됨으로 바뀌면 이 계산으로 자동으로 빠진다.
@@ -102,6 +104,9 @@ function SeatSelectPage() {
         (seat) => selectedSeatIds.includes(seat.seatId) && seat.status === 'AVAILABLE'
     );
     const totalPrice = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+    const seatGrades = 
+        [...new Map(data.seats.map((seat) => [seat.seatGradeName, seat])).values()]
+            .sort((a, b) => a.price - b.price);
 
     function toggleSeat(seatId: number) {
 
@@ -146,13 +151,17 @@ function SeatSelectPage() {
                                     key={seat.seatId}
                                     type='button'
                                     disabled={seat.status !== 'AVAILABLE'}
-                                    className={`${styles.seat} ${
-                                        seat.status === 'RESERVED' ? styles.seatReserved
+                                    className={`
+                                        ${styles.seat}
+                                        ${seat.price > minPrice ? styles.seatPremium : ''}
+                                        ${seat.status === 'RESERVED' ? styles.seatReserved
                                             : seat.status === 'UNAVAILABLE' ? styles.seatUnavailable
                                                 : selectedSeatIds.includes(seat.seatId) ? styles.seatSelected
                                                     : ''
-                                    }`}
+                                        }
+                                    `}
                                     style={{ gridRow: seat.row, gridColumn: seat.column }}
+                                    title={`${seat.seatCode} · ${seat.seatGradeName} · ${seat.price.toLocaleString()}원`}
                                     onClick={() => toggleSeat(seat.seatId)}
                                 >
                                     {seat.status === 'UNAVAILABLE' ? '✕' : seat.seatCode}
@@ -161,12 +170,23 @@ function SeatSelectPage() {
                         </div>
                     </div>
                 </div>
-                <ul className={styles.legend}>
-                    <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchAvailable}`} />선택 가능</li>
-                    <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchSelected}`} />선택</li>
-                    <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchReserved}`} />예매 완료</li>
-                    <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchUnavailable}`} />사용 불가</li>
-                </ul>
+                <div className={styles.legendGroup}>
+                    <ul className={styles.legend}>
+                        <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchAvailable}`} />선택 가능</li>
+                        <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchSelected}`} />선택</li>
+                        <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchReserved}`} />예매 완료</li>
+                        <li className={styles.legendItem}><span className={`${styles.swatch} ${styles.swatchUnavailable}`} />사용 불가</li>
+                    </ul>
+                    <ul className={styles.legend}>
+                        {seatGrades.map((grade) => (
+                            
+                            <li className={styles.legendItem} key={grade.seatGradeName}>
+                                {grade.price > minPrice && <span className={styles.gradeMark}/>}
+                                {grade.seatGradeName} {grade.price.toLocaleString()}원
+                            </li>
+                        ))}
+                    </ul>
+                </div>
                 <div className={styles.summary}>
                     <div className={styles.selected}>
                         <p className={common.muted}>선택한 좌석 ({selectedSeats.length}/{MAX_SEATS})</p>
