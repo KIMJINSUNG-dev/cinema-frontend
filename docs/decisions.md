@@ -1,6 +1,6 @@
 # Cinema 프론트엔드 설계 결정 기록
 
-> 최초 작성: 2026-11-14 · 최종 수정: 2026-12-14
+> 최초 작성: 2026-11-14 · 최종 수정: 2026-12-18
 
 Cinema 프론트엔드 개발 중 내린 설계 결정과 그 근거를 기록합니다.
 새 결정이 생기거나 기존 결정이 바뀌면 이 문서에 추가하고, 바뀐 결정은 지우지 않고 변경 내역을 남깁니다.
@@ -94,6 +94,13 @@ Cinema 프론트엔드 개발 중 내린 설계 결정과 그 근거를 기록�
 - **확인 (2026-12-14, cross-spawn 재확인)**: 
   - 7.1.2(2026-11-29 배포)가 7.x 최신이고 이후 15일간 7.x 새 버전 없음 → 2주 원칙 충족. 의존성(`which` · `path-key` · `shebang-command`)이 7.0.6과 같아 새로 들어오는 패키지 없음. 같은 날 나온 8.0.0(메이저)은 eslint가 `^7.0.6`을 요구해 해당 없음.
   - `npm update cross-spawn`(허용 범위 안 갱신, `package-lock.json`만 변경) → 7.1.2. `npm audit` · `--omit=dev` 모두 0건, build · lint 통과.
+- **확인 (2026-12-18, 템플릿 의존성 고정 · 취약점 조치)**:
+  - **고정**(`f354406`): `^` · `~`로 남은 11개(react · react-dom · @eslint/js · @types/node · @types/react · @types/react-dom · @vitejs/plugin-react · eslint-plugin-react-hooks · eslint-plugin-react-refresh · globals · typescript)를 **현재 설치된 버전 그대로** 적음. 4개(@types/react-dom 19.2.5 · @vitejs/plugin-react 6.1.1 · eslint-plugin-react-refresh 0.5.5 · typescript 6.0.3)는 범위 안에서 이미 올라가 있던 설치 버전. 잠금 파일은 루트 범위 표기만 바뀌고 설치 버전 변화 없음 — 12/1 보류 해소.
+  - 같은 날 `npm audit`에 **새로 나온 취약점 2건** 조치(`fix` 커밋):
+    - **vite 8.2.4 → 8.2.6**(GHSA-p4f5-76q4-ffq7, CVE-2026-140097, 치명): 개발 서버가 네트워크에 열려 있을 때(`--host` · `server.host`) 원격 코드 실행. 우리 `npm run dev`는 기본값 localhost라 실제 위험은 낮지만 치명 등급이라 바로 조치. 8.2 계열 수정판은 8.2.5가 npm에 배포되지 않아 **8.2.6**(2026-11-09, 2주 경과, 같은 마이너 패치). `npm audit fix --force`가 제시한 8.4.4는 배포 3일 차 · 마이너 두 단계 상승이라 쓰지 않음. 수정 코드가 rolldown 안에 있어 rolldown 1.2.6 → 1.2.19(2026-11-11) 동반, 플랫폼별 실행 파일 · wasm32 전용 신규 항목(일부 베타 포함)은 모두 optional이라 Windows에는 설치되지 않음.
+    - **semver 6.3.1 → 6.3.2**(GHSA-rfgr-cjwv-66j6, 보통): 범위 문자열 ReDoS. eslint-plugin-react-hooks → @babel/core 내부의 개발 도구 전용, 외부 입력이 들어갈 일이 없음. **`npm update semver`로는 갱신되지 않음**(두 패키지가 함께 쓰는 하위 의존성) → `npm audit fix --dry-run`으로 **semver 단독 변경임을 확인한 뒤** `npm audit fix`(`--force` 없음, 범위 안 갱신).
+  - 결과: `npm audit` 0건, build · lint · dev 통과.
+  - 교훈: 하위 의존성은 `npm update <패키지>`가 통하지 않을 수 있다. 그때는 `npm audit fix --dry-run`으로 바뀌는 패키지를 먼저 보고, 취약 패키지만 바뀔 때 적용한다. 잠금 파일 diff는 패키지별 이전 · 이후 버전으로 비교해 예상 밖 변경이 없는지 확인한다.
 
 ## 2. 인증 상태
 
@@ -368,3 +375,4 @@ Cinema 프론트엔드 개발 중 내린 설계 결정과 그 근거를 기록�
 | 2026-11-30 | F-09 보완(화면별 디자인: 레이아웃 [직접 구현] + 세 묶음 [AI 초안], 세 방식 비교, 파일 위치 규칙, 공통 클래스, 레이아웃 함정 두 가지, Flexbox · Grid 사례, 한국어 줄바꿈, 카드 전체 링크), F-08 보완(사용 중지 좌석 opacity 정리) |
 | 2026-12-01 | F-02 확인(1차 시연 전 `npm audit` — minimatch 해결, cross-spawn 치명 1건 12/14 무렵 재확인으로 보류, 템플릿 `^` 의존성 고정 보류), F-08 보완(좌석 등급 표시 — 가격 기준 판정 · 아래 줄 · 두 줄 범례), F-09 보완(긴 닉네임 말줄임, 폭이 다른 두 줄 정렬은 묶음 상자, 줄바꿈 문자 주의, 헤더 버튼 크기 보류) |
 | 2026-12-14 | F-02 확인(cross-spawn 7.0.6 → 7.1.2, 2주 원칙 충족 확인 후 `npm update`, `npm audit` 0건) |
+| 2026-12-18 | F-02 확인(템플릿 의존성 11개 고정, vite 8.2.6 · semver 6.3.2 취약점 조치 — `--force` 없이, 하위 의존성은 `audit fix --dry-run` 확인 후 적용) |
